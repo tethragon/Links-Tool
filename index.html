@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Εύρεση Συνδέσμου Webex - Αρσάκειο</title>
+    <style>
+        :root {
+            --header-color: #005f61; 
+            --button-color: #0066cc; 
+            --button-hover: #004c99;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #333;
+            /* Το χρώμα του εικονιδίου: Πολύ ανοιχτό γκρι */
+            --icon-color: #e0e0e0; 
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            color: var(--header-color);
+        }
+
+        .control-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+            background-color: #fff;
+            transition: border-color 0.2s;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--header-color);
+            box-shadow: 0 0 0 3px rgba(0, 95, 97, 0.2);
+        }
+
+        select:disabled {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Result Area styling */
+        #result-card {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            background-color: #e6fffa;
+            border: 1px solid #b2f5ea;
+            animation: fadeIn 0.5s;
+        }
+
+        .teacher-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 1.2rem;
+            color: var(--header-color);
+            display: block;
+        }
+
+        .btn-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px; /* Απόσταση εικονιδίου - κειμένου */
+            
+            background-color: var(--button-color);
+            color: white;
+            padding: 14px 28px;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+        }
+
+        .btn-link:hover {
+            background-color: var(--button-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.2);
+        }
+
+        /* Στυλ για το νέο SVG εικονίδιο */
+        .btn-icon {
+            width: 24px;
+            height: 24px;
+            fill: var(--icon-color); /* Εδώ ορίζεται το ανοιχτό γκρι */
+        }
+
+        .footer-note {
+            margin-top: 30px;
+            font-size: 0.9rem; /* Λίγο μεγαλύτερο για να φαίνεται */
+            font-weight: 600;
+            color: var(--header-color); /* Χρώμα του σχολείου */
+            opacity: 0.8;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🔎 Είσοδος στην Τάξη</h1>
+
+    <div class="control-group">
+        <label for="classSelect">Επιλέξτε Τμήμα:</label>
+        <select id="classSelect">
+            <option value="" disabled selected>-- Τμήμα --</option>
+        </select>
+    </div>
+
+    <div class="control-group">
+        <label for="subjectSelect">Επιλέξτε Μάθημα:</label>
+        <select id="subjectSelect" disabled>
+            <option value="" disabled selected>-- Μάθημα --</option>
+        </select>
+    </div>
+
+    <div class="control-group hidden" id="teacherGroup">
+        <label for="teacherSelect">Επιλέξτε Εκπαιδευτικό:</label>
+        <select id="teacherSelect">
+            <option value="" disabled selected>-- Εκπαιδευτικός --</option>
+        </select>
+    </div>
+
+    <div id="result-card" class="hidden">
+        <span class="teacher-name" id="displayTeacherName"></span>
+        <a href="#" id="webexLink" target="_blank" class="btn-link">
+            <svg class="btn-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15 8V4H3V20H15V16L21 20V4L15 8ZM19 16.5L15 13.5V17H5V7H15V10.5L19 7.5V16.5Z"/>
+            </svg>
+            <span>Σύνδεση Webex</span>
+        </a>
+    </div>
+
+    <div class="footer-note">Β' Αρσάκειο Δημοτικό Σχολείο Ψυχικού</div>
+</div>
+
+<script>
+    // ==========================================
+    // ΠΕΡΙΟΧΗ ΔΕΔΟΜΕΝΩΝ (HARD-CODED CSV)
+    // ==========================================
+
+    const CSV_PROGRAM_DATA = `
+ΣΤ1,ΑΓΓΛΙΚΑ,ΔΗΜΗΤΡΟΠΟΥΛΟΥ Δ.,ΚΥΡΙΑΚΗ Κ.,ΜΗΛΙΟΠΟΥΛΟΥ Ζ.
+ΣΤ1,ΓΑΛΛΙΚΑ,ΑΛΕΞΟΠΟΥΛΟΥ ΕΙΡ.,ΒΕΝΑΡΔΟΥ Χ.,
+ΣΤ1,ΓΕΡΜΑΝΙΚΑ,ΤΣΙΡΟΥ ΟΥΡ.,,
+ΣΤ1,ΓΕΩΓΡΑΦΙΑ,ΠΕΤΡΑΚΗΣ Γ.,,
+ΣΤ1,ΓΥΜΝΑΣΤΙΚΗ,ΜΠΑΡΛΑΣ Ν.,,
+ΣΤ1,ΕΛΛΗΝΙΚΑ,ΠΕΤΡΑΚΗΣ Γ.,,
+ΣΤ1,ΕΡΓ. ΔΕΞ.,ΠΕΤΡΑΚΗΣ Γ.,,
+ΣΤ1,ΘΕΑΤΡΙΚΗ ΑΓΩΓΗ,ΚΟΝΤΟΥ ΑΝΘΗ,,
+ΣΤ1,ΘΡΗΣΚΕΥΤΙΚΑ,ΠΕΤΡΑΚΗΣ Γ.,,
+ΣΤ1,ΙΣΤΟΡΙΑ,ΓΙΑΝΝΑΚΗ ΑΝΝΑ,,
+ΣΤ1,ΚΑΛΛΙΤΕΧΝΙΚΑ,ΑΓΓΕΛΟΥ Γ.,,
+ΣΤ1,ΚΠΑ,ΓΙΑΝΝΑΚΗ ΑΝΝΑ,,
+ΣΤ1,ΜΑΘΗΜΑΤΙΚΑ,ΠΕΤΡΑΚΗΣ Γ.,,
+ΣΤ1,ΜΟΥΣΙΚΗ,ΒΟΤΑΝΟΠΟΥΛΟΥ ΕΥΓ.,,
+ΣΤ1,ΜΣ/ΔΣ,ΠΕΤΡΑΚΗΣ Γ.,,
+ΣΤ1,ΠΛΗΡΟΦΟΡΙΚΗ,ΑΝΔΡΙΟΠΟΥΛΟΥ Δ.,,
+ΣΤ1,ΦΙΛΑΝΑΓΝΩΣΙΑ,ΓΙΑΝΝΑΚΗ ΑΝΝΑ,,
+ΣΤ1,ΦΥΣΙΚΗ,ΧΩΡΙΑΝΟΠΟΥΛΟΣ Κ.,,
+ΣΤ1,SOCIAL STUDIES,ΔΗΜΗΤΡΟΠΟΥΛΟΥ Δ.,,
+ΣΤ2,ΑΓΓΛΙΚΑ,ΔΗΜΗΤΡΟΠΟΥΛΟΥ Δ.,ΚΥΡΙΑΚΗ Κ.,ΜΗΛΙΟΠΟΥΛΟΥ Ζ.
+ΣΤ2,ΓΑΛΛΙΚΑ,ΑΛΕΞΟΠΟΥΛΟΥ ΕΙΡ.,ΒΕΝΑΡΔΟΥ Χ.,
+ΣΤ2,ΓΕΡΜΑΝΙΚΑ,ΤΣΙΡΟΥ ΟΥΡ.,,
+ΣΤ2,ΓΕΩΓΡΑΦΙΑ,ΓΙΑΝΝΑΚΗ ΑΝΝΑ,,
+ΣΤ2,ΓΥΜΝΑΣΤΙΚΗ,ΑΘΑΝΑΣΙΟΥ Μ.,,
+ΣΤ2,ΕΛΛΗΝΙΚΑ,ΒΑΣΙΛΑ Κ.,,
+ΣΤ2,ΕΡΓ. ΔΕΞ.,ΒΑΣΙΛΑ Κ.,,
+ΣΤ2,ΘΕΑΤΡΙΚΗ ΑΓΩΓΗ,ΚΟΝΤΟΥ ΑΝΘΗ,,
+ΣΤ2,ΘΡΗΣΚΕΥΤΙΚΑ,ΒΑΣΙΛΑ Κ.,,
+ΣΤ2,ΙΣΤΟΡΙΑ,ΓΙΑΝΝΑΚΗ ΑΝΝΑ,,
+ΣΤ2,ΚΑΛΛΙΤΕΧΝΙΚΑ,ΑΓΓΕΛΟΥ Γ.,,
+ΣΤ2,ΚΠΑ,ΓΙΑΝΝΑΚΗ ΑΝΝΑ,,
+ΣΤ2,ΜΑΘΗΜΑΤΙΚΑ,ΒΑΣΙΛΑ Κ.,,
+ΣΤ2,ΜΟΥΣΙΚΗ,ΒΟΤΑΝΟΠΟΥΛΟΥ ΕΥΓ.,,
+ΣΤ2,ΜΣ/ΔΣ,ΒΑΣΙΛΑ Κ.,,
+ΣΤ2,ΠΛΗΡΟΦΟΡΙΚΗ,ΑΝΔΡΙΟΠΟΥΛΟΥ Δ.,,
+ΣΤ2,ΦΙΛΑΝΑΓΝΩΣΙΑ,ΓΙΑΝΝΑΚΗ ΑΝΝΑ,,
+ΣΤ2,ΦΥΣΙΚΗ,ΧΩΡΙΑΝΟΠΟΥΛΟΣ Κ.,,
+ΣΤ2,SOCIAL STUDIES,ΜΠΟΥΡΔΑΚΟΥ Μ.,,
+`;
+
+    const CSV_LINKS_DATA = `
+ΑΓΓΕΛΟΥ Γ.,aggelou.g
+ΑΘΑΝΑΣΙΟΥ Μ.,athanasiou.m
+ΑΛΕΞΟΠΟΥΛΟΥ ΕΙΡ.,alexopoulou.e
+ΑΝΔΡΙΟΠΟΥΛΟΥ Δ.,andriopoulou_d
+ΒΑΣΙΛΑ Κ.,vasila.k
+ΒΕΝΑΡΔΟΥ Χ.,venardou.ch
+ΒΟΤΑΝΟΠΟΥΛΟΥ ΕΥΓ.,votanopoulou.e
+ΓΙΑΝΝΑΚΗ ΑΝΝΑ,giannaki.an
+ΔΗΜΗΤΡΟΠΟΥΛΟΥ Δ.,dimitropoulou.d
+ΚΟΝΤΟΥ ΑΝΘΗ,kontou.a
+ΚΥΡΙΑΚΗ Κ.,kiriaki.k
+ΜΗΛΙΟΠΟΥΛΟΥ Ζ.,miliopoulou.z
+ΜΠΑΡΛΑΣ Ν.,mparlas.n
+ΜΠΟΥΡΔΑΚΟΥ Μ.,bourdakou.m
+ΠΕΤΡΑΚΗΣ Γ.,petrakis.g
+ΤΣΙΡΟΥ ΟΥΡ.,tsirou.o
+ΧΩΡΙΑΝΟΠΟΥΛΟΣ Κ.,chorianopoulos.k
+`;
+
+    // ==========================================
+    // ΡΥΘΜΙΣΕΙΣ & ΛΟΓΙΚΗ ΕΦΑΡΜΟΓΗΣ
+    // ==========================================
+    
+    const WEBEX_BASE_URL = "https://arsakeio.webex.com/meet/";
+
+    const data = {
+        schedule: {}, 
+        links: {}     
+    };
+
+    const classSelect = document.getElementById('classSelect');
+    const subjectSelect = document.getElementById('subjectSelect');
+    const teacherSelect = document.getElementById('teacherSelect');
+    const teacherGroup = document.getElementById('teacherGroup');
+    const resultCard = document.getElementById('result-card');
+    const displayTeacherName = document.getElementById('displayTeacherName');
+    const webexLink = document.getElementById('webexLink');
+
+    window.addEventListener('DOMContentLoaded', () => {
+        parseProgram(CSV_PROGRAM_DATA);
+        parseLinks(CSV_LINKS_DATA);
+        initApp();
+    });
+
+    function parseProgram(csvText) {
+        const lines = csvText.split('\n');
+        lines.forEach(line => {
+            if (!line.trim()) return;
+            const cols = line.split(',').map(c => c.trim());
+            if(cols.length < 3) return;
+
+            const className = cols[0];
+            const subject = cols[1];
+            const teachers = cols.slice(2).filter(t => t !== "");
+
+            if (!data.schedule[className]) {
+                data.schedule[className] = {};
+            }
+            data.schedule[className][subject] = teachers;
+        });
+    }
+
+    function parseLinks(csvText) {
+        const lines = csvText.split('\n');
+        lines.forEach(line => {
+            if (!line.trim()) return;
+            const cols = line.split(',').map(c => c.trim());
+            if(cols.length >= 2) {
+                data.links[cols[0]] = cols[1].trim();
+            }
+        });
+    }
+
+    function initApp() {
+        const classes = Object.keys(data.schedule).sort();
+        classes.forEach(cls => {
+            const opt = document.createElement('option');
+            opt.value = cls;
+            opt.textContent = cls;
+            classSelect.appendChild(opt);
+        });
+    }
+
+    classSelect.addEventListener('change', () => {
+        subjectSelect.innerHTML = '<option value="" disabled selected>-- Μάθημα --</option>';
+        subjectSelect.disabled = false;
+        resetResult();
+
+        const selectedClass = classSelect.value;
+        const subjects = Object.keys(data.schedule[selectedClass]).sort();
+
+        subjects.forEach(sub => {
+            const opt = document.createElement('option');
+            opt.value = sub;
+            opt.textContent = sub;
+            subjectSelect.appendChild(opt);
+        });
+    });
+
+    subjectSelect.addEventListener('change', () => {
+        resetResult();
+        const cls = classSelect.value;
+        const sub = subjectSelect.value;
+        const teachers = data.schedule[cls][sub];
+
+        if (teachers.length === 1) {
+            showFinalResult(teachers[0]);
+        } else if (teachers.length > 1) {
+            populateTeacherSelect(teachers);
+            teacherGroup.classList.remove('hidden');
+        } else {
+            alert("Δεν βρέθηκε εκπαιδευτικός για αυτό το μάθημα.");
+        }
+    });
+
+    teacherSelect.addEventListener('change', () => {
+        showFinalResult(teacherSelect.value);
+    });
+
+    function populateTeacherSelect(teachers) {
+        teacherSelect.innerHTML = '<option value="" disabled selected>-- Επιλογή --</option>';
+        teachers.forEach(t => {
+            const opt = document.createElement('option');
+            opt.value = t;
+            opt.textContent = t;
+            teacherSelect.appendChild(opt);
+        });
+    }
+
+    function showFinalResult(teacherName) {
+        const linkId = data.links[teacherName];
+        displayTeacherName.textContent = teacherName;
+        
+        if (linkId) {
+            let finalUrl = "";
+            if (linkId.startsWith('http')) {
+                finalUrl = linkId;
+            } else {
+                finalUrl = WEBEX_BASE_URL + linkId;
+            }
+
+            webexLink.href = finalUrl;
+            webexLink.style.display = 'inline-flex';
+        } else {
+            webexLink.style.display = 'none';
+            alert(`Προσοχή: Δεν βρέθηκε id συνδέσμου για: ${teacherName}`);
+        }
+
+        resultCard.classList.remove('hidden');
+    }
+
+    function resetResult() {
+        teacherGroup.classList.add('hidden');
+        resultCard.classList.add('hidden');
+        teacherSelect.innerHTML = '<option value="" disabled selected>-- Επιλογή --</option>';
+    }
+</script>
+
+</body>
+</html>
