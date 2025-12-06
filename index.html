@@ -12,7 +12,6 @@
             --bg-color: #f3f4f6;
             --card-bg: #ffffff;
             --text-main: #333;
-            /* Το χρώμα του εικονιδίου: Πολύ ανοιχτό γκρι */
             --icon-color: #e0e0e0; 
         }
 
@@ -22,10 +21,19 @@
             color: var(--text-main);
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start; /* Αλλαγή για να ξεκινάει από πάνω */
             min-height: 100vh;
             margin: 0;
-            padding: 20px;
+            padding: 40px 20px;
+        }
+
+        /* Κεντρικό Container που τα περιέχει όλα */
+        .main-wrapper {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
         }
 
         .container {
@@ -33,16 +41,26 @@
             padding: 2.5rem;
             border-radius: 12px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            width: 100%;
-            max-width: 500px;
             text-align: center;
         }
 
-        h1 {
-            font-size: 1.5rem;
-            margin-bottom: 2rem;
-            color: var(--header-color);
+        /* PDF Card Styling */
+        .pdf-card {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            animation: fadeIn 0.8s;
         }
+
+        h1, h2 {
+            color: var(--header-color);
+            margin-bottom: 1.5rem;
+        }
+        
+        h1 { font-size: 1.5rem; }
+        h2 { font-size: 1.2rem; margin-top: 0;}
 
         .control-group {
             margin-bottom: 1.5rem;
@@ -105,8 +123,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 12px; /* Απόσταση εικονιδίου - κειμένου */
-            
+            gap: 12px; 
             background-color: var(--button-color);
             color: white;
             padding: 14px 28px;
@@ -124,19 +141,32 @@
             box-shadow: 0 6px 8px rgba(0,0,0,0.2);
         }
 
-        /* Στυλ για το νέο SVG εικονίδιο */
         .btn-icon {
             width: 24px;
             height: 24px;
-            fill: var(--icon-color); /* Εδώ ορίζεται το ανοιχτό γκρι */
+            fill: var(--icon-color);
+        }
+
+        /* Iframe styling */
+        iframe {
+            width: 100%;
+            height: 500px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .pdf-fallback {
+            margin-top: 10px;
+            font-size: 0.9rem;
         }
 
         .footer-note {
             margin-top: 30px;
-            font-size: 0.9rem; /* Λίγο μεγαλύτερο για να φαίνεται */
+            font-size: 0.9rem;
             font-weight: 600;
-            color: var(--header-color); /* Χρώμα του σχολείου */
+            color: var(--header-color);
             opacity: 0.8;
+            text-align: center;
         }
 
         @keyframes fadeIn {
@@ -147,47 +177,62 @@
 </head>
 <body>
 
-<div class="container">
-    <h1>🔎 Είσοδος στην Τάξη</h1>
+<div class="main-wrapper">
+    
+    <div class="container">
+        <h1>🔎 Είσοδος στην Τάξη</h1>
 
-    <div class="control-group">
-        <label for="classSelect">Επιλέξτε Τμήμα:</label>
-        <select id="classSelect">
-            <option value="" disabled selected>-- Τμήμα --</option>
-        </select>
+        <div class="control-group">
+            <label for="classSelect">Επιλέξτε Τμήμα:</label>
+            <select id="classSelect">
+                <option value="" disabled selected>-- Τμήμα --</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="subjectSelect">Επιλέξτε Μάθημα:</label>
+            <select id="subjectSelect" disabled>
+                <option value="" disabled selected>-- Μάθημα --</option>
+            </select>
+        </div>
+
+        <div class="control-group hidden" id="teacherGroup">
+            <label for="teacherSelect">Επιλέξτε Εκπαιδευτικό:</label>
+            <select id="teacherSelect">
+                <option value="" disabled selected>-- Εκπαιδευτικός --</option>
+            </select>
+        </div>
+
+        <div id="result-card" class="hidden">
+            <span class="teacher-name" id="displayTeacherName"></span>
+            <a href="#" id="webexLink" target="_blank" class="btn-link">
+                <svg class="btn-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15 8V4H3V20H15V16L21 20V4L15 8ZM19 16.5L15 13.5V17H5V7H15V10.5L19 7.5V16.5Z"/>
+                </svg>
+                <span>Σύνδεση Webex</span>
+            </a>
+        </div>
     </div>
 
-    <div class="control-group">
-        <label for="subjectSelect">Επιλέξτε Μάθημα:</label>
-        <select id="subjectSelect" disabled>
-            <option value="" disabled selected>-- Μάθημα --</option>
-        </select>
-    </div>
-
-    <div class="control-group hidden" id="teacherGroup">
-        <label for="teacherSelect">Επιλέξτε Εκπαιδευτικό:</label>
-        <select id="teacherSelect">
-            <option value="" disabled selected>-- Εκπαιδευτικός --</option>
-        </select>
-    </div>
-
-    <div id="result-card" class="hidden">
-        <span class="teacher-name" id="displayTeacherName"></span>
-        <a href="#" id="webexLink" target="_blank" class="btn-link">
-            <svg class="btn-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path d="M15 8V4H3V20H15V16L21 20V4L15 8ZM19 16.5L15 13.5V17H5V7H15V10.5L19 7.5V16.5Z"/>
-            </svg>
-            <span>Σύνδεση Webex</span>
-        </a>
+    <div id="pdf-card" class="pdf-card hidden">
+        <h2 id="pdf-title">📅 Εβδομαδιαίο Πρόγραμμα</h2>
+        <iframe id="pdfFrame" src=""></iframe>
+        <div class="pdf-fallback">
+            Δεν βλέπετε το πρόγραμμα; 
+            <a id="pdfDownloadLink" href="#" target="_blank">Άνοιγμα PDF</a>
+        </div>
     </div>
 
     <div class="footer-note">Β' Αρσάκειο Δημοτικό Σχολείο Ψυχικού</div>
+
 </div>
 
 <script>
     // ==========================================
-    // ΠΕΡΙΟΧΗ ΔΕΔΟΜΕΝΩΝ (HARD-CODED CSV)
+    // DATA & CONFIG
     // ==========================================
+    const WEBEX_BASE_URL = "https://arsakeio.webex.com/meet/";
+    const PDF_FOLDER = "pdf/"; // Ο φάκελος με τα PDF
 
     const CSV_PROGRAM_DATA = `
 ΣΤ1,ΑΓΓΛΙΚΑ,ΔΗΜΗΤΡΟΠΟΥΛΟΥ Δ.,ΚΥΡΙΑΚΗ Κ.,ΜΗΛΙΟΠΟΥΛΟΥ Ζ.
@@ -251,16 +296,11 @@
 `;
 
     // ==========================================
-    // ΡΥΘΜΙΣΕΙΣ & ΛΟΓΙΚΗ ΕΦΑΡΜΟΓΗΣ
+    // LOGIC
     // ==========================================
-    
-    const WEBEX_BASE_URL = "https://arsakeio.webex.com/meet/";
+    const data = { schedule: {}, links: {} };
 
-    const data = {
-        schedule: {}, 
-        links: {}     
-    };
-
+    // DOM Elements
     const classSelect = document.getElementById('classSelect');
     const subjectSelect = document.getElementById('subjectSelect');
     const teacherSelect = document.getElementById('teacherSelect');
@@ -268,6 +308,12 @@
     const resultCard = document.getElementById('result-card');
     const displayTeacherName = document.getElementById('displayTeacherName');
     const webexLink = document.getElementById('webexLink');
+    
+    // PDF DOM Elements
+    const pdfCard = document.getElementById('pdf-card');
+    const pdfFrame = document.getElementById('pdfFrame');
+    const pdfTitle = document.getElementById('pdf-title');
+    const pdfDownloadLink = document.getElementById('pdfDownloadLink');
 
     window.addEventListener('DOMContentLoaded', () => {
         parseProgram(CSV_PROGRAM_DATA);
@@ -281,14 +327,10 @@
             if (!line.trim()) return;
             const cols = line.split(',').map(c => c.trim());
             if(cols.length < 3) return;
-
             const className = cols[0];
             const subject = cols[1];
             const teachers = cols.slice(2).filter(t => t !== "");
-
-            if (!data.schedule[className]) {
-                data.schedule[className] = {};
-            }
+            if (!data.schedule[className]) { data.schedule[className] = {}; }
             data.schedule[className][subject] = teachers;
         });
     }
@@ -298,9 +340,7 @@
         lines.forEach(line => {
             if (!line.trim()) return;
             const cols = line.split(',').map(c => c.trim());
-            if(cols.length >= 2) {
-                data.links[cols[0]] = cols[1].trim();
-            }
+            if(cols.length >= 2) { data.links[cols[0]] = cols[1].trim(); }
         });
     }
 
@@ -314,14 +354,22 @@
         });
     }
 
+    // --- EVENT LISTENERS ---
+
+    // 1. Αλλαγή Τμήματος -> Update PDF & Μαθήματα
     classSelect.addEventListener('change', () => {
+        // Reset Inputs
         subjectSelect.innerHTML = '<option value="" disabled selected>-- Μάθημα --</option>';
         subjectSelect.disabled = false;
         resetResult();
 
         const selectedClass = classSelect.value;
-        const subjects = Object.keys(data.schedule[selectedClass]).sort();
+        
+        // --- ΝΕΟ: Εμφάνιση PDF ---
+        updatePDF(selectedClass);
 
+        // Γέμισμα Μαθημάτων
+        const subjects = Object.keys(data.schedule[selectedClass]).sort();
         subjects.forEach(sub => {
             const opt = document.createElement('option');
             opt.value = sub;
@@ -330,6 +378,7 @@
         });
     });
 
+    // 2. Αλλαγή Μαθήματος
     subjectSelect.addEventListener('change', () => {
         resetResult();
         const cls = classSelect.value;
@@ -342,13 +391,27 @@
             populateTeacherSelect(teachers);
             teacherGroup.classList.remove('hidden');
         } else {
-            alert("Δεν βρέθηκε εκπαιδευτικός για αυτό το μάθημα.");
+            alert("Δεν βρέθηκε εκπαιδευτικός.");
         }
     });
 
+    // 3. Αλλαγή Εκπαιδευτικού
     teacherSelect.addEventListener('change', () => {
         showFinalResult(teacherSelect.value);
     });
+
+    // --- HELPER FUNCTIONS ---
+
+    function updatePDF(className) {
+        // Δημιουργία διαδρομής: pdf/ΣΤ1.pdf
+        const pdfUrl = PDF_FOLDER + className + ".pdf";
+        
+        pdfTitle.textContent = `📅 Πρόγραμμα: ${className}`;
+        pdfFrame.src = pdfUrl;
+        pdfDownloadLink.href = pdfUrl;
+        
+        pdfCard.classList.remove('hidden');
+    }
 
     function populateTeacherSelect(teachers) {
         teacherSelect.innerHTML = '<option value="" disabled selected>-- Επιλογή --</option>';
@@ -365,20 +428,13 @@
         displayTeacherName.textContent = teacherName;
         
         if (linkId) {
-            let finalUrl = "";
-            if (linkId.startsWith('http')) {
-                finalUrl = linkId;
-            } else {
-                finalUrl = WEBEX_BASE_URL + linkId;
-            }
-
+            let finalUrl = linkId.startsWith('http') ? linkId : WEBEX_BASE_URL + linkId;
             webexLink.href = finalUrl;
             webexLink.style.display = 'inline-flex';
         } else {
             webexLink.style.display = 'none';
             alert(`Προσοχή: Δεν βρέθηκε id συνδέσμου για: ${teacherName}`);
         }
-
         resultCard.classList.remove('hidden');
     }
 
